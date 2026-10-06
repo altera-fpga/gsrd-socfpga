@@ -21,11 +21,6 @@ Dependencies
 
 |    Target                  |              Image                           |
 | -------------------------- | -------------------------------------------- |
-| Agilex7 DK-SI-AGF014EB     |   gsrd [ sgmii + pr + emmc + qspi ]          |
-| Agilex7 DK-DEV-AGF023FA    |   gsrd                                       |
-| Agilex7 DK-SI-AGI027FC     |   gsrd                                       |
-| Agilex7 DK-DEV-AGM039EA    |   gsrd                                       |
-| Agilex7 DK-DEV-AGM039FES   |   gsrd                                       |
 | Stratix10 H-Tile           |   gsrd [ pr + qspi ]                         |
 | Arria10                    |   gsrd, qspi, nand, pcie, pr, sgmii, tse     |
 | Cyclone5                   |   gsrd                                       |
@@ -43,11 +38,6 @@ Dependencies
 
 |  Target                    |            Command                             |
 | -------------------------- | ---------------------------------------------- |
-| Agilex7 DK-SI-AGF014EB     | $ . agilex7_dk_si_agf014eb-gsrd-build.sh       |
-| Agilex7 DK-DEV-AGF023FA    | $ . agilex7_dk_dev_agf023fa-gsrd-build.sh      |
-| Agilex7 DK-SI-AGI027FC     | $ . agilex7_dk_si_agi027fc-gsrd-build.sh       |
-| Agilex7 DK-DEV-AGM039EA    | $ . agilex7_dk_dev_agm039ea-gsrd-build.sh      |
-| Agilex7 DK-DEV-AGM039FES   | $ . agilex7_dk_dev_agm039fes-gsrd-build.sh     |
 | Stratix10 H-Tile           | $ . stratix10_htile-gsrd-build.sh              |
 | Arria10                    | $ . arria10-$Image-build.sh                    |
 | Cyclone V                  | $ . cyclone5-gsrd-build.sh                     |
@@ -66,11 +56,6 @@ Dependencies
 
 |  Target                    |            Command                             |
 | -------------------------- | ---------------------------------------------- |
-| Agilex7 DK-SI-AGF014EB     | $ . agilex7_dk_si_agf014eb-gsrd-build.sh       |
-| Agilex7 DK-DEV-AGF023FA    | $ . agilex7_dk_dev_agf023fa-gsrd-build.sh      |
-| Agilex7 DK-SI-AGI027FC     | $ . agilex7_dk_si_agi027fc-gsrd-build.sh       |
-| Agilex7 DK-DEV-AGM039EA    | $ . agilex7_dk_dev_agm039ea-gsrd-build.sh      |
-| Agilex7 DK-DEV-AGM039FES   | $ . agilex7_dk_dev_agm039fes-gsrd-build.sh     |
 | Stratix10 H-Tile           | $ . stratix10_htile-gsrd-build.sh              |
 | Arria10                    | $ . arria10-$Image-build.sh                    |
 | Cyclone V                  | $ . cyclone5-gsrd-build.sh                     |
@@ -89,11 +74,6 @@ Dependencies
 
 |  Target                    |            Command                             |
 | -------------------------- | ---------------------------------------------- |
-| Agilex7 DK-SI-AGF014EB     | $ . agilex7_dk_si_agf014eb-gsrd-build.sh       |
-| Agilex7 DK-DEV-AGF023FA    | $ . agilex7_dk_dev_agf023fa-gsrd-build.sh      |
-| Agilex7 DK-SI-AGI027FC     | $ . agilex7_dk_si_agi027fc-gsrd-build.sh       |
-| Agilex7 DK-DEV-AGM039EA    | $ . agilex7_dk_dev_agm039ea-gsrd-build.sh      |
-| Agilex7 DK-DEV-AGM039FES   | $ . agilex7_dk_dev_agm039fes-gsrd-build.sh     |
 | Stratix10 H-Tile           | $ . stratix10_htile-gsrd-build.sh              |
 | Arria10                    | $ . arria10-$Image-build.sh                    |
 | Cyclone V                  | $ . cyclone5-gsrd-build.sh                     |
@@ -105,22 +85,6 @@ Dependencies
               1. Add custom GHRD design in:  
                  $WORKSPACE/meta-intel-fpga-refdes/recipes-bsp/ghrd/files  
                  NOTE: Update/Replace the file with the same naming convention  
-                       For Agilex7 DK-SI-AGF014EB:-
-                                  agilex7_dk_si_agf014eb_gsrd_ghrd.core.rbf
-                                  agilex7_dk_si_agf014eb_nand_ghrd.core.rbf
-                                  agilex7_dk_si_agf014eb_emmc_ghrd.core.rbf
-                                  agilex7_dk_si_agf014eb_sgmii_ghrd.core.rbf
-                                  agilex7_dk_si_agf014eb_pr_ghrd.core.rbf
-                                  agilex7_dk_si_agf014eb_pr_persona0.rbf
-                                  agilex7_dk_si_agf014eb_pr_persona1.rbf
-                       For Agilex7 DK-DEV-AGF023FA:-
-                                  agilex7_dk_dev_agf023fa_gsrd_ghrd.core.rbf
-                       For Agilex7 DK-SI-AGI027FC:-  
-                                  agilex7_dk_si_agi027fc_gsrd_ghrd.core.rbf
-                       For Agilex7 DK-DEV-AGM039EA:-  
-                                  agilex7_dk_dev_agm039ea_gsrd_ghrd.core.rbf
-                       For Agilex7 DK-DEV-AGM039FES:-  
-                                  agilex7_dk_dev_agm039fes_gsrd_ghrd.core.rbf
                        For Stratix10 H-Tile:-
                                   stratix10_htile_gsrd_ghrd.core.rbf
                                   stratix10_htile_nand_ghrd.core.rbf
@@ -166,14 +130,13 @@ Dependencies
                  Note: Update the SRC_URL using the example below  
                        Include the required file with sha256sum  
                  Eg:-  
-                       SRC_URI:agilex7_dk_si_agf014ea ?= "\  
-                                           file://agilex7_dk_si_agf014ea_gsrd_ghrd.core.rbf;sha256sum=xxxx \  
-                                           file://agilex7_dk_si_agf014ea_nand_ghrd.core.rbf;sha256sum=xxxx \  
-                                           file://agilex7_dk_si_agf014ea_emmc_ghrd.core.rbf;sha256sum=xxxx \  
-                                           file://agilex7_dk_si_agf014ea_sgmii_ghrd.core.rbf;sha256sum=xxxx \  
-                                           file://agilex7_dk_si_agf014ea_pr_ghrd.core.rbf;sha256sum=xxxx \  
-                                           file://agilex7_dk_si_agf014ea_pr_persona0.rbf;sha256sum=xxxx \  
-                                           file://agilex7_dk_si_agf014ea_pr_persona1.rbf;sha256sum=xxxx \  
+                       SRC_URI:stratix10_htile ?= "\
+                                           file://stratix10_htile_gsrd_ghrd.core.rbf;sha256sum=xxxx \
+                                           file://stratix10_htile_nand_ghrd.core.rbf;sha256sum=xxxx \
+                                           file://stratix10_htile_emmc_ghrd.core.rbf;sha256sum=xxxx \
+                                           file://stratix10_htile_pr_ghrd.core.rbf;sha256sum=xxxx \
+                                           file://stratix10_htile_pr_persona0.rbf;sha256sum=xxxx \
+                                           file://stratix10_htile_pr_persona1.rbf;sha256sum=xxxx \
                                            "  
               U-BOOT:  
                  For Agilex and Stratix10:-  
