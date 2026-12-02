@@ -56,15 +56,7 @@ echo "UBOOT_SOCFPGA_BRANCH = $UBOOT_SOCFPGA_BRANCH"
 #------------------------------------------------------------------------------------------#
 # Set UB_CONFIG for each of the configurations
 #------------------------------------------------------------------------------------------#
-if [[ "$MACHINE" == *"agilex"* || "$MACHINE" == *"stratix10"* ]]; then
-	if [[ "$MACHINE" == *"agilex7"* ]]; then
-		UB_CONFIG="agilex-socdk-atf"
-	elif [[ "$MACHINE" == *"stratix10"* ]]; then
-		UB_CONFIG="stratix10-socdk-atf"
-	else
-		UB_CONFIG="$MACHINE-socdk-atf"
-	fi
-elif [[ "$MACHINE" == "arria10" || "$MACHINE" == "cyclone5" ]]; then
+if [[ "$MACHINE" == "arria10" || "$MACHINE" == "cyclone5" ]]; then
 	if [[ "$IMAGE" == "nand" || "$IMAGE" == "qspi" ]]; then
 		UB_CONFIG="$MACHINE-socdk-$IMAGE"
 	else
@@ -150,11 +142,9 @@ build_setup() {
 		bitbake-layers add-layer ../meta-yocto/meta-yocto-bsp
 		bitbake-layers add-layer ../meta-openembedded/meta-oe
 		bitbake-layers add-layer ../meta-openembedded/meta-python
+		bitbake-layers add-layer ../meta-openembedded/meta-networking
+		bitbake-layers add-layer ../meta-clang
 
-		if ! [[ ( "$MACHINE" == "agilex3" || "$MACHINE" == "agilex5_dk_a5e013bm16aea" ) && "$IMAGE" == "qspi" ]]; then
-			bitbake-layers add-layer ../meta-openembedded/meta-networking
-			bitbake-layers add-layer ../meta-clang
-		fi
 		# Show layers for checking purposes
 		echo -e "\n"
 		bitbake-layers show-layers
@@ -167,14 +157,8 @@ build_setup() {
 		echo "DL_DIR = \"$WORKSPACE/downloads\"" >> conf/site.conf
 		echo "SSTATE_DIR ?= \"$WORKSPACE/sstate_cache\"" >> conf/site.conf
 		echo "IMAGE_TYPE:${MACHINE} = \"$IMAGE\"" >> conf/site.conf
-		if ! [[ ( "$MACHINE" == "agilex3" || "$MACHINE" == "agilex5_dk_a5e013bm16aea" ) && "$IMAGE" == "qspi" ]]; then
-			echo 'DISTRO_FEATURES:append = " systemd usrmerge"' >> conf/site.conf
-			echo 'VIRTUAL-RUNTIME_init_manager = "systemd"' >> conf/site.conf
-		else
-			echo 'IMAGE_FSTYPES:append = " cpio cpio.gz cpio.gz.u-boot ext3 jffs2 tar.gz multiubi"' >> conf/site.conf
-			echo 'CORE_IMAGE_EXTRA_INSTALL += "openssh gdbserver mtd-utils net-tools"' >> conf/site.conf
-			echo '64MB_QSPI_BUILD = "1"' >> conf/site.conf
-		fi
+		echo 'DISTRO_FEATURES:append = " systemd usrmerge"' >> conf/site.conf
+		echo 'VIRTUAL-RUNTIME_init_manager = "systemd"' >> conf/site.conf
 		echo "require conf/machine/$MACHINE-gsrd.conf" >> conf/site.conf
 		# Linux
 		echo 'PREFERRED_PROVIDER_virtual/kernel = "linux-socfpga-lts"' >> conf/site.conf
@@ -226,17 +210,8 @@ bitbake_image() {
 		bitbake u-boot-socfpga -c cleanall
 		echo -e "\n[INFO] Clean up previous ghrd build if any"
 		bitbake hw-ref-design -c cleanall
-		if [[ "$MACHINE" == *"agilex7_"* || "$MACHINE" == *"stratix10"* ]]; then
-			echo -e "\n[INFO] Clean up previous dtb build if any"
-			bitbake device-tree -c cleanall
-		fi
 
-		echo -e "\n[INFO] Start bitbake process for target config.."
-		if [[ ( "$MACHINE" == "agilex3" || "$MACHINE" == "agilex5_dk_a5e013bm16aea" ) && "$IMAGE" == "qspi" ]]; then
-			bitbake core-image-minimal 2>&1
-		else
-			bitbake console-image-minimal gsrd-console-image 2>&1
-		fi
+		bitbake console-image-minimal gsrd-console-image 2>&1
 
 		if [[ "$HYP_BUILD" -eq 1 ]]; then
 			bitbake xen-image-minimal console-image-minimal gsrd-console-image 2>&1
@@ -303,9 +278,7 @@ package() {
 			cp -vrL kernel.* $STAGING_FOLDER/	|| echo "[INFO] No .itb file found."
 		fi
 
-		if [[ "$MACHINE" == *"agilex5_"* || "$MACHINE" == *"agilex7_"* || "$MACHINE" == *"stratix10"* || "$MACHINE" == "agilex3" ]]; then
-			cp -vrL devicetree/* $STAGING_FOLDER/	|| echo "[INFO] No dtb found."
-		elif [[ "$MACHINE" == "arria10" && "$IMAGE" == "nand" ]]; then
+		if [[ "$MACHINE" == "arria10" && "$IMAGE" == "nand" ]]; then
 			cp -vrL socfpga_arria10_socdk_nand.dtb $STAGING_FOLDER/		|| echo "[INFO] No dtb found."
 		elif [[ "$MACHINE" == "arria10" && "$IMAGE" == "qspi" ]]; then
 			cp -vrL socfpga_arria10_socdk_qspi.dtb $STAGING_FOLDER/		|| echo "[INFO] No dtb found."
@@ -314,10 +287,7 @@ package() {
 		fi
 	popd > /dev/null
 
-	if [[ "$MACHINE" == *"agilex"* || "$MACHINE" == *"stratix10"* ]]; then
-		mkdir -p $STAGING_FOLDER/u-boot-$MACHINE-socdk-$IMAGE-atf
-		ub_cp_destination=$STAGING_FOLDER/u-boot-$MACHINE-socdk-$IMAGE-atf
-	elif [[ "$MACHINE" == "arria10" || "$MACHINE" == "cyclone5" ]]; then
+	if [[ "$MACHINE" == "arria10" || "$MACHINE" == "cyclone5" ]]; then
 		mkdir -p $STAGING_FOLDER/u-boot-$MACHINE-socdk-$IMAGE
 		ub_cp_destination=$STAGING_FOLDER/u-boot-$MACHINE-socdk-$IMAGE
 	fi
@@ -337,10 +307,7 @@ package() {
 		cp -vL spl/u-boot-spl.map $ub_cp_destination
 		cp -vL spl/u-boot-spl.bin $ub_cp_destination
 
-		if [[ "$MACHINE" == *"agilex"* || "$MACHINE" == *"stratix10"* ]]; then
-			cp -vL spl/u-boot-spl-dtb.hex $ub_cp_destination
-			cp -vL u-boot.itb $ub_cp_destination
-		elif [[ "$MACHINE" == "cyclone5" || "$MACHINE" == "arria10" ]]; then
+		if [[ "$MACHINE" == "cyclone5" || "$MACHINE" == "arria10" ]]; then
 			cp -vL spl/u-boot-spl.sfp $ub_cp_destination
 			cp -vL spl/u-boot-splx4.sfp $ub_cp_destination
 		fi
@@ -358,14 +325,7 @@ package() {
 
 	# Copy u-boot script / extlinux.conf to u-boot staging folder
 	pushd $WORKSPACE/$MACHINE-$IMAGE-rootfs/tmp/deploy/images/$MACHINE/ > /dev/null
-		if [[ "$MACHINE" == *"agilex"* || "$MACHINE" == *"stratix10"* ]]; then
-			cp -vL u-boot.txt $ub_cp_destination
-			cp -vL boot.scr.* $ub_cp_destination
-			if [[ "$HYP_BUILD" -eq 1 ]]; then
-				cp -vL u-boot_xen.txt $STAGING_FOLDER/
-				cp -vL xen $STAGING_FOLDER/
-			fi
-		elif [[ "$MACHINE" == "arria10" && "$IMAGE" == "pr" ]]; then
+		if [[ "$MACHINE" == "arria10" && "$IMAGE" == "pr" ]]; then
 			cp -vL u-boot.txt $ub_cp_destination
 			cp -vL boot.scr $ub_cp_destination
 		elif [ "$MACHINE" == "cyclone5" ]; then
@@ -386,67 +346,14 @@ package() {
 	popd > /dev/null
 
 	pushd $STAGING_FOLDER
-		if [ "$MACHINE" == "agilex7_dk_si_agf014eb" ]; then
-			for file in *_dk_si_agf014eb*; do
-				mv "$file" "${file/_dk_si_agf014eb/}"
-			done
-		elif [ "$MACHINE" == "agilex7_dk_dev_agf023fa" ]; then
-			for file in *_dk_dev_agf023fa*; do
-				mv "$file" "${file/_dk_dev_agf023fa/}"
-			done
-		elif [ "$MACHINE" == "agilex7_dk_si_agi027fc" ]; then
-			for file in *_dk_si_agi027fc*; do
-				mv "$file" "${file/_dk_si_agi027fc/}"
-			done
-		elif [ "$MACHINE" == "agilex7_dk_dev_agm039ea" ]; then
-			for file in *_dk_dev_agm039ea*; do
-				mv "$file" "${file/_dk_dev_agm039ea/}"
-			done
-		elif [ "$MACHINE" == "agilex7_dk_dev_agm039fes" ]; then
-			for file in *_dk_dev_agm039fes*; do
-				mv "$file" "${file/_dk_dev_agm039fes/}"
-			done
-		elif [ "$MACHINE" == "agilex5_dk_a5e013bm16aea" ]; then
-			for file in *_dk_a5e013bm16aea*; do
-				mv "$file" "${file/_dk_a5e013bm16aea/}"
-			done
-		elif [ "$MACHINE" == "agilex5_dk_a5e065bb32aes1" ]; then
-			for file in *_dk_a5e065bb32aes1*; do
-				mv "$file" "${file/_dk_a5e065bb32aes1/}"
-			done
-		elif [ "$MACHINE" == "agilex5_mk_a5e065bb32aes1" ]; then
-			for file in *_mk_a5e065bb32aes1*; do
-				mv "$file" "${file/_mk_a5e065bb32aes1/}"
-			done
-		elif [ "$MACHINE" == "stratix10_htile" ]; then
-			for file in *_htile*; do
-				mv "$file" "${file/_htile/}"
-			done
-		fi
-
 		# Generate sdimage.tar.gz
-	    	# Use name agilex7 for agilex7 devices
-	    	if [[ "$MACHINE" == *"agilex7_"* ]]; then
-	        	tar cvzf sdimage.tar.gz gsrd-console-image-agilex7.wic
-            		md5sum sdimage.tar.gz > sdimage.tar.gz.md5sum
-            		xz --best console-image-minimal-agilex7.wic
-	    	elif [[ "$MACHINE" == *"stratix10_"* ]]; then
-	        	tar cvzf sdimage.tar.gz gsrd-console-image-stratix10.wic
-            		md5sum sdimage.tar.gz > sdimage.tar.gz.md5sum
-            		xz --best console-image-minimal-stratix10.wic
-	    	elif [[ "$MACHINE" == *"agilex5_dk_"* || "$MACHINE" == *"agilex5_mk_"* ]]; then
-	        	tar cvzf sdimage.tar.gz gsrd-console-image-agilex5.wic
-            		md5sum sdimage.tar.gz > sdimage.tar.gz.md5sum
-            		xz --best console-image-minimal-agilex5.wic
-	    	else
-            		tar cvzf sdimage.tar.gz gsrd-console-image-$MACHINE.wic
-            		md5sum sdimage.tar.gz > sdimage.tar.gz.md5sum
-            		xz --best console-image-minimal-$MACHINE.wic
-	    	fi
+        tar cvzf sdimage.tar.gz gsrd-console-image-$MACHINE.wic
+        md5sum sdimage.tar.gz > sdimage.tar.gz.md5sum
+        xz --best console-image-minimal-$MACHINE.wic
 
 		if [ "$MACHINE" == "arria10" ]; then
-                    	xz --best xvfb-console-image-$MACHINE.wic
-	         fi
+        	xz --best xvfb-console-image-$MACHINE.wic
+	    fi
     popd
 
 	# Deploy eSDK if it exist
