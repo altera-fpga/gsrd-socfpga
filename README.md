@@ -21,7 +21,6 @@ Dependencies
 
 |    Target                  |              Image                           |
 | -------------------------- | -------------------------------------------- |
-| Stratix10 H-Tile           |   gsrd [ pr + qspi ]                         |
 | Arria10                    |   gsrd, qspi, nand, pcie, pr, sgmii, tse     |
 | Cyclone5                   |   gsrd                                       |
 | Default                    |   gsrd                                       |
@@ -38,7 +37,6 @@ Dependencies
 
 |  Target                    |            Command                             |
 | -------------------------- | ---------------------------------------------- |
-| Stratix10 H-Tile           | $ . stratix10_htile-gsrd-build.sh              |
 | Arria10                    | $ . arria10-$Image-build.sh                    |
 | Cyclone V                  | $ . cyclone5-gsrd-build.sh                     |
 
@@ -56,7 +54,6 @@ Dependencies
 
 |  Target                    |            Command                             |
 | -------------------------- | ---------------------------------------------- |
-| Stratix10 H-Tile           | $ . stratix10_htile-gsrd-build.sh              |
 | Arria10                    | $ . arria10-$Image-build.sh                    |
 | Cyclone V                  | $ . cyclone5-gsrd-build.sh                     |
 
@@ -74,7 +71,6 @@ Dependencies
 
 |  Target                    |            Command                             |
 | -------------------------- | ---------------------------------------------- |
-| Stratix10 H-Tile           | $ . stratix10_htile-gsrd-build.sh              |
 | Arria10                    | $ . arria10-$Image-build.sh                    |
 | Cyclone V                  | $ . cyclone5-gsrd-build.sh                     |
 
@@ -85,13 +81,6 @@ Dependencies
               1. Add custom GHRD design in:  
                  $WORKSPACE/meta-intel-fpga-refdes/recipes-bsp/ghrd/files  
                  NOTE: Update/Replace the file with the same naming convention  
-                       For Stratix10 H-Tile:-
-                                  stratix10_htile_gsrd_ghrd.core.rbf
-                                  stratix10_htile_nand_ghrd.core.rbf
-                                  stratix10_htile_emmc_ghrd.core.rbf
-                                  stratix10_htile_pr_ghrd.core.rbf
-                                  stratix10_htile_pr_persona0.rbf
-                                  stratix10_htile_pr_persona1.rbf
                        For Arria10:-  
                                   GSRD:-  
                                       arria10_gsrd_ghrd_10as066n2.core.rbf
@@ -130,20 +119,12 @@ Dependencies
                  Note: Update the SRC_URL using the example below  
                        Include the required file with sha256sum  
                  Eg:-  
-                       SRC_URI:stratix10_htile ?= "\
-                                           file://stratix10_htile_gsrd_ghrd.core.rbf;sha256sum=xxxx \
-                                           file://stratix10_htile_nand_ghrd.core.rbf;sha256sum=xxxx \
-                                           file://stratix10_htile_emmc_ghrd.core.rbf;sha256sum=xxxx \
-                                           file://stratix10_htile_pr_ghrd.core.rbf;sha256sum=xxxx \
-                                           file://stratix10_htile_pr_persona0.rbf;sha256sum=xxxx \
-                                           file://stratix10_htile_pr_persona1.rbf;sha256sum=xxxx \
+                       SRC_URI:arria10 ?= "\
+                                           file://arria10_gsrd_hps.xml;sha256sum=xxxx \
+                                           file://arria10_gsrd_ghrd_10as066n2.core.rbf;sha256sum=xxxx \
+                                           file://arria10_gsrd_ghrd_10as066n2.periph.rbf;sha256sum=xxxx \
                                            "  
               U-BOOT:  
-                 For Agilex and Stratix10:-  
-                     Edit uboot.txt, uboot_script.its in:  
-                     $WORKSPACE/meta-intel-fpga-refdes/recipes-bsp/u-boot/files  
-                     Edit fit_kernel_(agilex*/stratix10).its in:  
-                     $WORKSPACE/meta-intel-fpga-refdes/recipes-kernel/linux/linux-socfpga-lts  
                  For Cyclone5:-  
                      Edit cyclone5_u-boot.txt in:  
                      $WORKSPACE/meta-intel-fpga-refdes/recipes-bsp/u-boot/files  
